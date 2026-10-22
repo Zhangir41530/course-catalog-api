@@ -1,0 +1,73 @@
+from fastapi import Depends, FastAPI, HTTPException, Query
+
+from data import find_course, get_all_courses
+from models import Course
+
+app = FastAPI(title="Course Catalog API")
+
+
+@app.get("/")
+def read_root():
+    return {"message": "Course Catalog API is running"}
+
+
+def pagination(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+):
+    offset = (page - 1) * page_size
+
+    return {
+        "offset": offset,
+        "limit": page_size,
+    }
+
+
+@app.get("/courses", response_model=list[Course])
+def list_courses(
+    is_elective: bool | None = None,
+    sort: str = "popular",
+    p: dict = Depends(pagination),
+):
+    courses = get_all_courses()
+
+    # Filter courses
+    if is_elective is not None:
+        courses = [
+            c for c in courses
+            if c.is_elective == is_elective
+        ]
+
+    # Sort courses
+    if sort == "title":
+        courses = sorted(
+            courses,
+            key=lambda c: c.title,
+        )
+    else:
+        courses = sorted(
+            courses,
+            key=lambda c: c.likes,
+            reverse=True,
+        )
+
+    # Pagination
+    offset = p["offset"]
+    limit = p["limit"]
+
+    courses = courses[offset:offset + limit]
+
+    return courses
+
+
+@app.get("/courses/{course_id}", response_model=Course)
+def get_course(course_id: str):
+    course = find_course(course_id)
+
+    if course is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Course not found",
+        )
+
+    return course
