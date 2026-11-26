@@ -1,7 +1,7 @@
 from fastapi import Depends, FastAPI, HTTPException, Query
 
 from data import find_course, get_all_courses
-from models import Course
+from schemas import Course
 
 app = FastAPI(title="Course Catalog API")
 
@@ -31,14 +31,12 @@ def list_courses(
 ):
     courses = get_all_courses()
 
-    # Filter courses
     if is_elective is not None:
         courses = [
             c for c in courses
             if c.is_elective == is_elective
         ]
 
-    # Sort courses
     if sort == "title":
         courses = sorted(
             courses,
@@ -51,7 +49,6 @@ def list_courses(
             reverse=True,
         )
 
-    # Pagination
     offset = p["offset"]
     limit = p["limit"]
 
