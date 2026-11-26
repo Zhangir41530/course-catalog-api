@@ -1,46 +1,15 @@
 # Course Catalog API
 
-A backend API for a university course catalog built with FastAPI and Pydantic.
+FastAPI service backed by PostgreSQL (`course_catalog`), SQLAlchemy 2, and Alembic migrations.
 
-## Technologies
+## Setup (Windows / PowerShell)
 
-- Python
-- FastAPI
-- Pydantic
-- Git and GitHub
+Create and activate a virtual environment, then install dependencies with `python -m venv .venv`, `.\.venv\Scripts\Activate.ps1`, and `python -m pip install -r requirements.txt` (if SQLAlchemy wheel DLLs are blocked by local policy, run `python -m pip install --force-reinstall --no-binary sqlalchemy sqlalchemy`). Configure `.env` from `.env.example` with `DATABASE_URL=postgresql+psycopg://catalog_app:change-me@localhost:5432/course_catalog` and `SQL_ECHO=false`.
 
-## Features
+## Migrations & Checks
 
-- Get a list of courses.
-- Get a course by its ID.
-- Filter courses by elective status.
-- Sort courses by popularity or title.
-- Paginate results.
-- Return HTTP 404 when a course is not found.
-- Interactive API documentation.
+Run `python -m alembic upgrade head` to apply migrations, `python -m alembic downgrade -1` to roll back one revision, `python check_models.py` to verify models against database constraints and indexes, `python try_errors.py` to test API constraint error mapping (`409`/`404`/`422`), and `python try_roundtrip.py` to test database roundtrip operations and cleanup.
 
-## Project Structure
+## Run Server
 
-- `main.py` - API routes and request handling.
-- `models.py` - Pydantic Course model.
-- `data.py` - Sample courses and helper functions.
-- `requirements.txt` - Python dependencies.
-
-
-
-### 1
-
-```powershell
-py -m venv .venv
-
-### 2
-
-.\.venv\Scripts\Activate.ps1
-
-### 3
-
-python -m pip install -r requirements.txt
-
-### 4
-
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
+Start the development server using `python -m fastapi dev main.py`.
