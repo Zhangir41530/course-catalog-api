@@ -21,13 +21,19 @@ class Course(Base):
         CheckConstraint("likes >= 0", name="likes"),
     )
 
+
     id: Mapped[str] = mapped_column(primary_key=True)
     title: Mapped[str]
     description: Mapped[str]
     credits: Mapped[int]
     is_elective: Mapped[bool] = mapped_column(server_default=text("false"))
     likes: Mapped[int] = mapped_column(server_default=text("0"))
+    level: Mapped[str] = mapped_column(server_default=text("'beginner'"))
 
+    enrollments: Mapped[list["Enrollment"]] = relationship(
+        back_populates="course", passive_deletes=True
+    )
+ 
     enrollments: Mapped[list["Enrollment"]] = relationship(
         back_populates="course", passive_deletes=True
     )
